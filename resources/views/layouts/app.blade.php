@@ -25,11 +25,13 @@
             <div class="flex items-center gap-3 sm:gap-5 text-sm font-medium">
                 @auth
                     @if(Auth::user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="text-stone-700 hover:text-stone-900">Admin Panel</a>
+                        <a href="{{ route('admin.dashboard') }}" class="text-stone-700 hover:text-stone-900 {{ request()->routeIs('admin.dashboard') ? 'font-bold text-stone-900' : '' }}">Admin Panel</a>
+                        <a href="{{ route('admin.categories.index') }}" class="text-stone-700 hover:text-stone-900 {{ request()->routeIs('admin.categories.*') ? 'font-bold text-stone-900' : '' }}">Kategori</a>
                     @else
-                        <a href="{{ route('user.dashboard') }}" class="text-stone-700 hover:text-stone-900">Dashboard</a>
-                        <a href="#" class="text-stone-400 cursor-not-allowed" title="Tahap selanjutnya">Lemari</a>
-                        <a href="#" class="text-stone-400 cursor-not-allowed" title="Tahap selanjutnya">AI Stylist</a>
+                        <a href="{{ route('user.dashboard') }}" class="text-stone-700 hover:text-stone-900 {{ request()->routeIs('user.dashboard') ? 'font-bold text-stone-900' : '' }}">Dashboard</a>
+                        <a href="{{ route('wardrobe.index') }}" class="text-stone-700 hover:text-stone-900 {{ request()->routeIs('wardrobe.*') ? 'font-bold text-stone-900' : '' }}">Lemari</a>
+                        <a href="{{ route('body-profile.edit') }}" class="text-stone-700 hover:text-stone-900 {{ request()->routeIs('body-profile.*') ? 'font-bold text-stone-900' : '' }}">Profil Tubuh</a>
+                        <a href="#" class="text-stone-400 cursor-not-allowed" title="Tahap 5">AI Stylist</a>
                     @endif
 
                     <div class="flex items-center gap-3 pl-3 border-l border-stone-200">
