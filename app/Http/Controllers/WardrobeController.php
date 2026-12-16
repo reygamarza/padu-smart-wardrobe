@@ -7,6 +7,8 @@ use App\Models\ClothingItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use App\Services\AiStylistService;
+use Exception;
 
 class WardrobeController extends Controller
 {
@@ -140,5 +142,70 @@ class WardrobeController extends Controller
         $wardrobe->delete();
 
         return redirect()->route('wardrobe.index')->with('success', 'Pakaian dihapus dari lemari.');
+    }
+
+    public function analyzeImage(Request $request, AiStylistService $aiService)
+    {
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'image.required' => 'Pilih foto pakaian terlebih dahulu sebelum menjalankan deteksi AI.',
+            'image.max' => 'Ukuran foto maksimal 2MB.',
+        ]);
+
+        try {
+            $file = $request->file('image');
+            $base64 = base64_encode(file_get_contents($file->getRealPath()));
+            $mimeType = $file->getMimeType();
+
+            $categories = ClothingCategory::select('id', 'name')->get()->toArray();
+            $result = $aiService->analyzeClothingImage($base64, $mimeType, $categories);
+
+            return response()->json([
+                'success' => true,
+                'data' => $result,
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function loadStarterPack()
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $catMap = ClothingCategory::pluck('id', 'slug');
+
+        if ($catMap->isEmpty()) {
+            return back()->withErrors(['error' => 'Kategori master belum tersedia.']);
+        }
+
+        $starterItems = [
+            ['slug' => 'atasan', 'name' => 'Kaos Putih Polos Heavyweight', 'color' => 'Putih', 'fit_type' => 'regular', 'size_label' => 'M', 'image_path' => 'images/demo/kaos-putih.jpg', 'notes' => 'Dasar outfit harian yang serbaguna.'],
+            ['slug' => 'atasan', 'name' => 'Kemeja Oxford Navy', 'color' => 'Navy', 'fit_type' => 'regular', 'size_label' => 'M', 'image_path' => 'images/demo/kemeja-navy.jpg', 'notes' => 'Rapi untuk kuliah maupun presentasi.'],
+            ['slug' => 'luaran', 'name' => 'Work Jacket Hitam', 'color' => 'Hitam', 'fit_type' => 'regular', 'size_label' => 'M', 'image_path' => 'images/demo/jaket-hitam.jpg', 'notes' => 'Outer tangguh untuk aktivitas luar ruangan.'],
+            ['slug' => 'bawahan', 'name' => 'Celana Jeans Biru Klasik', 'color' => 'Biru Denim', 'fit_type' => 'regular', 'size_label' => '30', 'image_path' => 'images/demo/jeans-biru.jpg', 'notes' => 'Potongan straight-regular klasik.'],
+            ['slug' => 'bawahan', 'name' => 'Celana Chino Beige', 'color' => 'Beige', 'fit_type' => 'slim', 'size_label' => '30', 'image_path' => 'images/demo/chino-beige.jpg', 'notes' => 'Warna netral yang bersih dan modern.'],
+            ['slug' => 'sepatu', 'name' => 'Sneakers Kanvas Putih', 'color' => 'Putih', 'fit_type' => 'standard', 'size_label' => '41', 'image_path' => 'images/demo/sneakers-putih.jpg', 'notes' => 'Cocok dipadukan hampir dengan semua celana.'],
+        ];
+
+        foreach ($starterItems as $item) {
+            if (isset($catMap[$item['slug']])) {
+                $user->clothingItems()->create([
+                    'category_id' => $catMap[$item['slug']],
+                    'name' => $item['name'],
+                    'color' => $item['color'],
+                    'fit_type' => $item['fit_type'],
+                    'size_label' => $item['size_label'],
+                    'image_path' => $item['image_path'],
+                    'notes' => $item['notes'],
+                ]);
+            }
+        }
+
+        return redirect()->route('wardrobe.index')->with('success', '6 pakaian Starter Pack berhasil ditambahkan ke lemarimu!');
     }
 }

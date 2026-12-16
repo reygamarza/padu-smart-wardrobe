@@ -40,9 +40,20 @@
 
 <!-- Grid Koleksi -->
 @if($items->isEmpty())
-    <div class="bg-white border border-stone-200 rounded-2xl p-12 text-center">
-        <p class="text-stone-600 font-medium">Tidak ada pakaian yang ditemukan.</p>
-        <p class="text-xs text-stone-400 mt-1">Coba ubah kata kunci pencarian atau tambahkan pakaian baru.</p>
+    <div class="bg-white border border-stone-200 rounded-2xl p-12 text-center max-w-lg mx-auto">
+        <p class="text-stone-800 font-bold text-base">Lemarimu masih kosong</p>
+        <p class="text-xs text-stone-500 mt-1 mb-5">Mulai tambahkan pakaianmu sendiri dengan bantuan AI Vision, atau isi cepat dengan koleksi dasar (Starter Pack).</p>
+        <div class="flex flex-col sm:flex-row justify-center gap-3">
+            <a href="{{ route('wardrobe.create') }}" class="bg-stone-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold hover:bg-stone-800">
+                + Tambah Pakaian Sendiri
+            </a>
+            <form action="{{ route('wardrobe.starter') }}" method="POST">
+                @csrf
+                <button type="submit" class="w-full bg-stone-100 text-stone-800 border border-stone-300 px-4 py-2.5 rounded-xl text-xs font-semibold hover:bg-stone-200">
+                    ⚡ 1-Klik Isi Starter Pack (6 Item)
+                </button>
+            </form>
+        </div>
     </div>
 @else
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">

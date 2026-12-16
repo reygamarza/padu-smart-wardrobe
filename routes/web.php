@@ -41,6 +41,9 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     // REST API Endpoints (JSON)
     Route::post('/api/stylist/generate', [StylistController::class, 'generate'])->name('api.stylist.generate');
     Route::patch('/api/outfits/{outfit}/favorite', [StylistController::class, 'toggleFavorite'])->name('api.outfits.favorite');
+
+    Route::post('/wardrobe/starter-pack', [WardrobeController::class, 'loadStarterPack'])->name('wardrobe.starter');
+    Route::post('/api/wardrobe/analyze', [WardrobeController::class, 'analyzeImage'])->name('api.wardrobe.analyze');
 });
 
 // Admin Routes
