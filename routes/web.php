@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BodyProfileController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\StylistController;
 use App\Http\Controllers\WardrobeController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,9 +28,19 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('user.dashboard');
     Route::resource('wardrobe', WardrobeController::class)->except(['show']);
+
     Route::get('/profile/body', [BodyProfileController::class, 'edit'])->name('body-profile.edit');
     Route::put('/profile/body', [BodyProfileController::class, 'update'])->name('body-profile.update');
     Route::delete('/profile/body', [BodyProfileController::class, 'destroy'])->name('body-profile.destroy');
+
+    // AI Stylist & Riwayat
+    Route::get('/stylist', [StylistController::class, 'index'])->name('stylist.index');
+    Route::get('/history', [StylistController::class, 'history'])->name('stylist.history');
+    Route::delete('/history/{recommendation}', [StylistController::class, 'destroyHistory'])->name('stylist.history.destroy');
+
+    // REST API Endpoints (JSON)
+    Route::post('/api/stylist/generate', [StylistController::class, 'generate'])->name('api.stylist.generate');
+    Route::patch('/api/outfits/{outfit}/favorite', [StylistController::class, 'toggleFavorite'])->name('api.outfits.favorite');
 });
 
 // Admin Routes
